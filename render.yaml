@@ -1,0 +1,16 @@
+# One-click deploy on Render (https://render.com): New → Blueprint → pick this repo.
+# Render keeps the server running all the time, which live games need
+# (phones, big screen and host stay connected through Socket.IO).
+services:
+  - type: web
+    name: quizmanch
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: ADMIN_PIN
+        value: "1928"
+      - key: NODE_VERSION
+        value: "22"

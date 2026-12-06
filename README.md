@@ -26,6 +26,20 @@ Players' phones must be on the same Wi‑Fi as this computer. If Windows asks ab
 To change the PIN or port, run `set ADMIN_PIN=9876` and `set PORT=8080` before `npm start`. In PowerShell, use `$env:ADMIN_PIN="9876"`.
 If the join address on the big screen is wrong (for example on a hotspot), set it yourself: `set PUBLIC_URL=http://192.168.1.20:3000`.
 
+## Put it online (play from any phone, anywhere)
+
+Use a host that keeps a server running all the time, such as **Render**, Railway or your own VPS. Live games need this: the phones, big screen and host stay connected the whole game.
+
+**Render (free plan):**
+1. Sign in at https://render.com with GitHub.
+2. **New → Blueprint**, pick this repository. It reads `render.yaml` and sets everything up.
+3. Open the address Render gives you (like `https://quizmanch.onrender.com`). The big screen and QR code use that address automatically.
+4. Change `ADMIN_PIN` in the service's **Environment** settings.
+
+**Don't use Vercel or Netlify for this app.** They run "serverless" functions that start and stop for every request, so live games disappear mid-game and players can't stay connected.
+
+On Render's free plan, the server sleeps after 15 minutes without visitors (the first visit then takes about a minute), and saved quizzes are wiped when it restarts or redeploys. Keep your question files so you can upload them again, or use a paid plan with a disk and set `QUIZ_DATA_DIR` to it.
+
 ## Adding questions
 
 In **Library**, upload a **.docx, .pptx, .txt or .csv** file. You can also open **Paste questions** and paste them in. Sample files are under **How to write questions in your file**. They are also in `public/samples/`.

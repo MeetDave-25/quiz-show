@@ -17,6 +17,7 @@ const PORT = +process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '1928';
 
 const app = express();
+app.set('trust proxy', true); // behind a hosting proxy, so req.protocol says https
 const server = http.createServer(app);
 const io = new Server(server);
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 200 * 1024 * 1024 } });
@@ -44,7 +45,15 @@ const requireAdmin = (req, res, next) =>
 const wrap = (fn) => (req, res) => Promise.resolve(fn(req, res)).catch((e) => res.status(400).json({ error: e.message }));
 
 // ---------- REST ----------
-app.get('/api/info', (_, res) => res.json({ urls: lanUrls() }));
+// The join address shown on the big screen and in the QR code.
+// Opened as localhost -> the computer's Wi-Fi address (phones on the same network).
+// Opened through a real web address (Render, Railway, a domain...) -> that same address.
+app.get('/api/info', (req, res) => {
+  const host = req.get('host') || '';
+  const local = /^(localhost|127\.|\[::1\])/i.test(host);
+  if (process.env.PUBLIC_URL || local) return res.json({ urls: lanUrls() });
+  res.json({ urls: [`${req.protocol}://${host}`] });
+});
 app.get('/api/qr', wrap(async (req, res) => {
   const svg = await QRCode.toString(String(req.query.text || ''), { type: 'svg', margin: 0, color: { dark: '#0E0F12', light: '#0000' } });
   res.type('image/svg+xml').send(svg);
