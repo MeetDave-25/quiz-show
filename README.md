@@ -17,7 +17,7 @@ Open **http://localhost:3000**. The home page has two choices: **Join a game** (
 
 | Who | Open |
 |---|---|
-| Host | http://localhost:3000/admin (PIN `1234`) |
+| Host | http://localhost:3000/admin (PIN `1928`) |
 | Projector / TV | opens by itself when you press **Go live** (`/screen?code=XXXX`) |
 | Players | the address shown on the big screen, or scan the QR code (`/play?code=XXXX`) |
 

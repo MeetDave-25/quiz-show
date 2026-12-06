@@ -14,7 +14,7 @@ import { Game } from './lib/game.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PORT = +process.env.PORT || 3000;
-const ADMIN_PIN = process.env.ADMIN_PIN || '1234';
+const ADMIN_PIN = process.env.ADMIN_PIN || '1928';
 
 const app = express();
 const server = http.createServer(app);
@@ -258,7 +258,7 @@ server.on('error', (e) => {
 server.listen(PORT, () => {
   if (process.env.QUIET) return console.log(`listening ${PORT}`);
   console.log('\n  QuizManch is running\n');
-  console.log(`  Admin control room   http://localhost:${PORT}/admin   (PIN: ${ADMIN_PIN === '1234' ? '1234 — change with ADMIN_PIN' : 'set via ADMIN_PIN'})`);
+  console.log(`  Admin control room   http://localhost:${PORT}/admin   (PIN: ${ADMIN_PIN === '1928' ? '1928 — change with ADMIN_PIN' : 'set via ADMIN_PIN'})`);
   console.log(`  Big screen           http://localhost:${PORT}/screen`);
   console.log(`  Players join at      ${lanUrls().join('  or  ')}\n`);
 });

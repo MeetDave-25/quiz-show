@@ -97,11 +97,6 @@ const T = {
   'adm.loginH': ['Control room', 'कंट्रोल रूम', 'કંટ્રોલ રૂમ'],
   'adm.pin': ['Admin PIN', 'एडमिन पिन', 'એડમિન પિન'],
   'adm.enter': ['Enter', 'प्रवेश करें', 'પ્રવેશ કરો'],
-  'adm.pinHelp': [
-    'Default PIN is 1234. Set ADMIN_PIN when starting the server to change it.',
-    'डिफ़ॉल्ट पिन 1234 है। बदलने के लिए सर्वर शुरू करते समय ADMIN_PIN सेट करें।',
-    'ડિફોલ્ટ પિન 1234 છે. બદલવા માટે સર્વર શરૂ કરતી વખતે ADMIN_PIN સેટ કરો.',
-  ],
   'adm.backHome': ['← Back to home', '← होम पर वापस', '← હોમ પર પાછા'],
   'adm.navLib': ['Library', 'लाइब्रेरी', 'લાઇબ્રેરી'],
   'adm.navLive': ['Live control', 'लाइव कंट्रोल', 'લાઇવ કંટ્રોલ'],
