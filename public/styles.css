@@ -1,0 +1,149 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@500;600&family=Mukta:wght@400;500;600;700;800&family=Hind+Vadodara:wght@400;500;600;700&display=swap');
+
+/* ---------- tokens: "broadcast studio" — ink, paper, signal orange ---------- */
+:root {
+  --ink: #0e0f12;
+  --ink-2: #16181d;
+  --ink-3: #1f2229;
+  --ink-line: #2d313a;
+  --ink-mute: #8b8f99;
+
+  --paper: #f3efe6;
+  --paper-2: #e9e3d4;
+  --card: #fbf9f4;
+  --line: #d8d0bd;
+  --mute: #6d685b;
+
+  --signal: #ff5b1f;
+  --signal-2: #e2470d;
+  --signal-soft: #ffe3d6;
+  --gold: #f5b400;
+  --go: #1c9a57;
+  --go-soft: #d8f0e2;
+  --stop: #d8392b;
+  --stop-soft: #f8dcd8;
+  --info: #2f6fde;
+
+  --display: 'Bricolage Grotesque', 'Mukta', 'Hind Vadodara', ui-sans-serif, system-ui, sans-serif;
+  --body: 'Geist', 'Mukta', 'Hind Vadodara', ui-sans-serif, system-ui, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, 'Cascadia Mono', monospace;
+
+  --r: 10px;
+  --shadow: 0 1px 0 rgba(14, 15, 18, 0.06), 0 8px 24px -12px rgba(14, 15, 18, 0.25);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--body);
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  font-size: 15px;
+  line-height: 1.45;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+h1, h2, h3, .display { font-family: var(--display); letter-spacing: -0.02em; margin: 0; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.mute { color: var(--mute); }
+.hidden { display: none !important; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 40px; padding: 0 16px; border-radius: 8px; border: 1.5px solid var(--ink);
+  background: var(--card); color: var(--ink); font-weight: 600; cursor: pointer;
+  transition: transform 0.06s, background 0.15s, box-shadow 0.15s; white-space: nowrap;
+  text-decoration: none; font-size: 14px;
+}
+.btn:hover { background: #fff; box-shadow: 3px 3px 0 var(--ink); transform: translate(-1px, -1px); }
+.btn:active { transform: translate(1px, 1px); box-shadow: none; }
+.btn:disabled { opacity: 0.4; pointer-events: none; }
+.btn.primary { background: var(--signal); border-color: var(--ink); color: var(--ink); }
+.btn.primary:hover { background: #ff6d36; }
+.btn.dark { background: var(--ink); color: var(--paper); }
+.btn.dark:hover { background: var(--ink-3); }
+.btn.ghost { border-color: transparent; background: transparent; }
+.btn.ghost:hover { background: var(--paper-2); box-shadow: none; transform: none; }
+.btn.danger { color: var(--stop); border-color: var(--stop); }
+.btn.sm { height: 32px; padding: 0 10px; font-size: 13px; }
+.btn.lg { height: 52px; padding: 0 22px; font-size: 16px; }
+
+.field { display: grid; gap: 6px; }
+.field > span { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); }
+.input {
+  height: 42px; padding: 0 12px; border-radius: 8px; border: 1.5px solid var(--line);
+  background: var(--card); outline: none; width: 100%;
+}
+textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height: 64px; }
+.input:focus { border-color: var(--ink); box-shadow: 0 0 0 3px var(--signal-soft); }
+
+.tag {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px;
+  border-radius: 99px; font-size: 12px; font-weight: 600; background: var(--paper-2); color: var(--ink);
+}
+.tag.live { background: var(--signal); }
+.tag.live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); animation: blink 1.2s infinite; }
+@keyframes blink { 50% { opacity: 0.2; } }
+
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0;
+  background: var(--ink); color: var(--paper); padding: 12px 18px; border-radius: 10px; font-weight: 500;
+  transition: 0.25s; z-index: 100; pointer-events: none; max-width: 90vw;
+}
+.toast.show { opacity: 1; transform: translateX(-50%); }
+.toast.err { background: var(--stop); }
+
+/* ---------- option "lozenge" — shared by player + screen ---------- */
+.opt {
+  --edge: 18px; --fill: var(--card); --rim: var(--ink); --txt: var(--ink);
+  position: relative; display: block; width: 100%; padding: 2px; border: 0; background: var(--rim);
+  clip-path: polygon(var(--edge) 0, calc(100% - var(--edge)) 0, 100% 50%, calc(100% - var(--edge)) 100%, var(--edge) 100%, 0 50%);
+  cursor: pointer; text-align: left; transition: transform 0.12s;
+}
+.opt > .in {
+  display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px calc(var(--edge) + 10px);
+  background: var(--fill); color: var(--txt);
+  clip-path: polygon(calc(var(--edge) - 1px) 0, calc(100% - var(--edge) + 1px) 0, 100% 50%, calc(100% - var(--edge) + 1px) 100%, calc(var(--edge) - 1px) 100%, 0 50%);
+  transition: background 0.2s, color 0.2s;
+}
+.opt .letter {
+  font-family: var(--mono); font-weight: 600; color: var(--signal-2); font-size: 15px; flex: none;
+}
+.opt .txt { font-weight: 600; flex: 1; }
+.opt .meta { font-family: var(--mono); font-size: 13px; opacity: 0.8; }
+.opt.sel { --fill: var(--ink); --txt: var(--paper); }
+.opt.sel .letter { color: var(--signal); }
+.opt.correct { --fill: var(--go); --txt: #fff; --rim: var(--go); }
+.opt.correct .letter { color: #fff; }
+.opt.wrong { --fill: var(--stop); --txt: #fff; --rim: var(--stop); }
+.opt.wrong .letter { color: #fff; }
+.opt.gone { opacity: 0.18; pointer-events: none; }
+.opt.gone .txt { text-decoration: line-through; }
+.opt.dim { opacity: 0.45; }
+.opt:disabled { cursor: default; }
+
+/* revealed correct answer pulses on the big screen */
+@keyframes flash { 0%, 100% { filter: none; } 50% { filter: brightness(1.25); } }
+.opt.correct.flash { animation: flash 0.5s 3; }
+
+/* timer bar used on phones + admin */
+.tbar { height: 6px; background: var(--paper-2); border-radius: 99px; overflow: hidden; }
+.tbar > i { display: block; height: 100%; width: 100%; background: var(--ink); transform-origin: left; }
+.tbar.warn > i { background: var(--stop); }
+
+/* Hindi / Gujarati: their letters sit taller, so loosen tight headings a little */
+html:lang(hi) h1, html:lang(gu) h1, html:lang(hi) .display, html:lang(gu) .display { letter-spacing: 0; line-height: 1.12; }
+
+/* ---------- language switcher (filled by i18n.js) ---------- */
+.langs { display: inline-flex; padding: 3px; gap: 2px; border: 1.5px solid var(--ink); border-radius: 99px; background: var(--card); }
+.langs button { border: 0; background: transparent; padding: 4px 11px; border-radius: 99px; font-size: 13px; font-weight: 600; cursor: pointer; line-height: 1.4; }
+.langs button:hover { background: var(--paper-2); }
+.langs button.on { background: var(--ink); color: var(--paper); }
+.langs.dark { background: transparent; border-color: var(--ink-line); }
+.langs.dark button { color: var(--ink-mute); }
+.langs.dark button:hover { background: var(--ink-3); }
+.langs.dark button.on { background: var(--paper); color: var(--ink); }
+
+/* ---------- connection lost ---------- */
+.offline { position: fixed; top: 0; left: 0; right: 0; z-index: 200; background: var(--stop); color: #fff; text-align: center; font-weight: 600; font-size: 14px; padding: 8px 12px; }

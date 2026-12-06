@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" data-title-key="land.title">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f3efe6" />
+<title>QuizManch — Live quiz game</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 10 10%22%3E%3Crect x=%221.5%22 y=%221.5%22 width=%227%22 height=%227%22 transform=%22rotate(45 5 5)%22 fill=%22%23ff5b1f%22/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="/styles.css" />
+<style>
+  body { min-height: 100dvh; display: flex; flex-direction: column; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px clamp(18px, 4vw, 48px); }
+  .brand { font-family: var(--display); font-weight: 800; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+  .brand i { width: 14px; height: 14px; background: var(--signal); border: 2px solid var(--ink); transform: rotate(45deg); }
+  .brand .nameplate {
+    font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.02em; color: var(--mute);
+    background: var(--card); border: 1.5px solid var(--line); padding: 4px 11px; border-radius: 99px;
+    display: inline-flex; align-items: center; gap: 5px; opacity: 0; transform: translateY(6px) scale(0.92);
+    animation: namePop 0.6s 0.35s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  .brand .nameplate b { color: var(--signal-2); font-weight: 700; }
+  @keyframes namePop { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .brand .nameplate { animation: none; opacity: 1; transform: none; } }
+  @media (max-width: 560px) { .brand .nameplate { display: none; } }
+
+  main { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: clamp(16px, 4vw, 40px) clamp(18px, 4vw, 48px) 40px; display: grid; gap: clamp(28px, 5vw, 56px); }
+  .hero { display: grid; gap: 18px; max-width: 860px; }
+  .kicker { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; color: var(--signal-2); font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .kicker::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--signal); animation: blink 1.2s infinite; }
+  .hero h1 { font-size: clamp(40px, 7.4vw, 88px); line-height: 0.96; font-weight: 800; }
+  .hero h1 em { font-style: normal; display: inline-block; background: var(--signal); padding: 0 0.16em; border: 2px solid var(--ink); transform: rotate(-1.2deg); margin-top: 0.08em; }
+  .hero p { font-size: clamp(16px, 2vw, 19px); color: var(--mute); max-width: 620px; margin: 0; }
+
+  .doors { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 2.4vw, 24px); }
+  .door { border: 2px solid var(--ink); border-radius: 16px; padding: clamp(20px, 3vw, 32px); display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden; min-height: 290px; }
+  .door .num { font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; }
+  .door h2 { font-size: clamp(28px, 3.6vw, 42px); font-weight: 800; line-height: 1; }
+  .door p { margin: 0; max-width: 380px; }
+  .door .go { margin-top: auto; }
+  .door.join { background: var(--card); box-shadow: 6px 6px 0 var(--ink); }
+  .door.join .num { color: var(--signal-2); }
+  .door.join p { color: var(--mute); }
+  .door.host { background: var(--ink); color: var(--paper); }
+  .door.host .num { color: var(--signal); }
+  .door.host p { color: var(--ink-mute); }
+  .door.host .btn { border-color: var(--paper); }
+  /* big decorative diamond */
+  .door::after { content: ''; position: absolute; right: -60px; top: -60px; width: 170px; height: 170px; transform: rotate(45deg); border: 2px solid currentColor; opacity: 0.08; pointer-events: none; }
+
+  .codebox { display: flex; gap: 10px; }
+  .codebox .input { font-family: var(--mono); font-size: 30px; letter-spacing: 0.32em; text-align: center; height: 60px; flex: 1; min-width: 0; border-color: var(--ink); }
+  .codebox .btn { height: 60px; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 2px solid var(--ink); }
+  .step { padding: 18px 18px 0 0; display: grid; gap: 6px; align-content: start; }
+  .step + .step { padding-left: 18px; border-left: 1.5px solid var(--line); }
+  .step b { font-family: var(--display); font-size: 22px; display: flex; align-items: baseline; gap: 10px; }
+  .step b span { font-family: var(--mono); font-size: 13px; color: var(--signal-2); }
+  .step p { margin: 0; color: var(--mute); }
+
+  footer { padding: 20px clamp(18px, 4vw, 48px) 26px; color: var(--mute); font-size: 13px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+  /* ---------- scroll reveal ---------- */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s cubic-bezier(.16,1,.3,1), transform 0.7s cubic-bezier(.16,1,.3,1); }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+  }
+
+  /* ---------- live preview: a mock big screen + a live activity feed ---------- */
+  .demo { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(14px, 2.4vw, 24px); align-items: stretch; }
+  .demo-label { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--mute); margin-bottom: 10px; }
+  .demo-label i { width: 7px; height: 7px; border-radius: 50%; background: var(--go); box-shadow: 0 0 0 3px var(--go-soft); animation: blink 1.3s infinite; flex: none; }
+
+  .demo-screen { background: var(--ink); color: var(--paper); border-radius: 16px; padding: clamp(18px, 2.6vw, 28px); display: flex; flex-direction: column; gap: 16px; position: relative; overflow: hidden; }
+  .demo-screen::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 120%, rgba(255,91,31,0.18), transparent 70%); pointer-events: none; }
+  .demo-top { display: flex; align-items: center; justify-content: space-between; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; color: var(--ink-mute); position: relative; }
+  .demo-top .liv { display: flex; align-items: center; gap: 6px; color: var(--signal); font-weight: 700; }
+  .demo-top .liv i { width: 6px; height: 6px; border-radius: 50%; background: var(--signal); animation: blink 1.1s infinite; }
+  .demo-ring { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ink-3); display: grid; place-items: center; font-family: var(--mono); font-weight: 700; font-size: 13px; position: relative; flex: none; }
+  .demo-ring svg { position: absolute; inset: -2px; transform: rotate(-90deg); }
+  .demo-ring circle { fill: none; stroke-width: 3; }
+  .demo-ring .bg { stroke: var(--ink-3); }
+  .demo-ring .fg { stroke: var(--signal); stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+  .demo-q { font-family: var(--display); font-weight: 700; font-size: clamp(16px, 2vw, 20px); line-height: 1.25; min-height: 2.6em; position: relative; }
+  .demo-opts { display: grid; gap: 8px; position: relative; }
+  .demo-opt { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; background: var(--ink-3); position: relative; overflow: hidden; font-size: 13px; }
+  .demo-opt .bar { position: absolute; inset: 0; background: rgba(255,91,31,0.22); width: 0%; transition: width 1s cubic-bezier(.16,1,.3,1); z-index: 0; }
+  .demo-opt.correct .bar { background: rgba(28,154,87,0.35); }
+  .demo-opt > * { position: relative; z-index: 1; }
+  .demo-opt .l { font-family: var(--mono); font-weight: 700; color: var(--signal); flex: none; }
+  .demo-opt.correct .l { color: var(--go); }
+  .demo-opt .pc { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--ink-mute); }
+
+  .demo-feed { display: flex; flex-direction: column; min-height: 0; }
+  .feed { flex: 1; display: flex; flex-direction: column-reverse; gap: 8px; overflow: hidden; min-height: 280px; max-height: 360px; padding: 2px; }
+  .feed-item { display: flex; align-items: center; gap: 10px; padding: 9px 11px; background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; font-size: 13px; animation: slideIn 0.4s cubic-bezier(.16,1,.3,1); }
+  .feed-item .av { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-family: var(--mono); font-weight: 700; font-size: 11px; color: #fff; flex: none; }
+  .feed-item b { font-weight: 700; }
+  .feed-item .what { color: var(--mute); }
+  .feed-item .tag { margin-left: auto; font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: var(--paper-2); color: var(--mute); flex: none; }
+  .feed-item .tag.ok { background: var(--go-soft); color: var(--go); }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .feed-item { animation: none; }
+    .demo-opt .bar { transition: none; }
+  }
+
+  @media (max-width: 760px) {
+    .doors, .steps, .demo { grid-template-columns: 1fr; }
+    .door { min-height: 0; }
+    .step + .step { padding-left: 0; border-left: 0; border-top: 1.5px solid var(--line); }
+    .step { padding: 14px 0; }
+    .feed { min-height: 180px; max-height: 220px; }
+  }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><i></i> QuizManch<span class="nameplate"><b>मंच</b> · <b>મંચ</b> · <span style="color:var(--mute);font-weight:500">your stage</span></span></div>
+  <div class="langs"></div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="kicker" data-i18n="land.kicker">LIVE QUIZ GAME SHOW</div>
+    <h1><span data-i18n="land.h1">Turn your questions into a</span><br /><em data-i18n="land.h1em">live game show.</em></h1>
+    <p data-i18n="land.sub">Upload questions from Word or PowerPoint. Everyone plays on their phone, and the scores show on the big screen.</p>
+  </section>
+
+  <section class="demo reveal">
+    <div>
+      <div class="demo-label"><i></i> <span data-i18n="land.previewLabel">PREVIEW · WHAT THE ROOM SEES</span></div>
+      <div class="demo-screen">
+        <div class="demo-top">
+          <span class="liv"><i></i> <span data-i18n="scr.answerNow">ANSWER NOW</span></span>
+          <span id="demoAnswered">0 / 0</span>
+          <div class="demo-ring"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="17" /><circle class="fg" id="demoRingFg" cx="20" cy="20" r="17" pathLength="100" stroke-dasharray="100" /></svg><span id="demoTime">12</span></div>
+        </div>
+        <div class="demo-q" id="demoQ">Loading…</div>
+        <div class="demo-opts" id="demoOpts"></div>
+      </div>
+    </div>
+    <div class="demo-feed">
+      <div class="demo-label"><i></i> <span data-i18n="land.liveFeed">HAPPENING NOW</span></div>
+      <div class="feed" id="feed"></div>
+    </div>
+  </section>
+
+  <section class="doors">
+    <form class="door join reveal" id="joinForm" autocomplete="off">
+      <div class="num">01 · PLAYER</div>
+      <h2 data-i18n="land.joinT">Join a game</h2>
+      <p data-i18n="land.joinD">Got a code from the host? Enter it here.</p>
+      <div class="codebox go">
+        <input class="input" id="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" aria-label="Game code" required />
+        <button class="btn primary lg" type="submit" data-i18n="land.joinBtn">Join</button>
+      </div>
+    </form>
+
+    <div class="door host reveal" style="transition-delay:0.1s">
+      <div class="num">02 · HOST</div>
+      <h2 data-i18n="land.hostT">Host a game</h2>
+      <p data-i18n="land.hostD">For teachers and organisers. Upload your questions and control the whole game.</p>
+      <div class="go"><a class="btn primary lg" href="/admin" data-i18n="land.hostBtn">Open control room</a></div>
+    </div>
+  </section>
+
+  <section class="steps">
+    <div class="step reveal"><b><span>1</span><i data-i18n="land.s1T" style="font-style:normal">Upload</i></b><p data-i18n="land.s1">The host uploads questions from Word, PowerPoint or Excel.</p></div>
+    <div class="step reveal" style="transition-delay:0.08s"><b><span>2</span><i data-i18n="land.s2T" style="font-style:normal">Join</i></b><p data-i18n="land.s2">Players scan the QR code or enter the 4-digit code.</p></div>
+    <div class="step reveal" style="transition-delay:0.16s"><b><span>3</span><i data-i18n="land.s3T" style="font-style:normal">Play</i></b><p data-i18n="land.s3">Answer against the clock. Fast right answers score the most.</p></div>
+  </section>
+</main>
+
+<footer>
+  <span data-i18n="land.foot">Works in any phone browser. Nothing to install.</span>
+  <span class="mono">QuizManch</span>
+</footer>
+
+<script type="module">
+  import { mountLangSwitchers, t, onLang } from '/i18n.js';
+  // old QR codes and links pointed at "/?code=1234": send them straight to the game
+  const code = new URLSearchParams(location.search).get('code');
+  if (code) location.replace(`/play?code=${encodeURIComponent(code)}`);
+  mountLangSwitchers();
+  const input = document.getElementById('code');
+  // accept Hindi/Gujarati digits too
+  input.addEventListener('input', () => {
+    input.value = input.value.replace(/[०-९]/g, (d) => d.charCodeAt(0) - 0x966).replace(/[૦-૯]/g, (d) => d.charCodeAt(0) - 0xae6).replace(/\D/g, '').slice(0, 4);
+  });
+  document.getElementById('joinForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    location.href = `/play?code=${input.value}`;
+  });
+
+  // ---------- scroll reveal ----------
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((e) => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))),
+    { threshold: 0.15, rootMargin: '0px 0px -40px 0px' },
+  );
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+  // ---------- live preview: a looping, simulated round (not real data — just a motion demo) ----------
+  const DEMO = [
+    { q: 'Which planet is known as the Red Planet?', opts: ['Earth', 'Mars', 'Venus', 'Jupiter'], correct: 1 },
+    { q: 'भारत की राजधानी क्या है?', opts: ['मुंबई', 'नई दिल्ली', 'कोलकाता', 'चेन्नई'], correct: 1 },
+    { q: 'ગુજરાતની રાજધાની કઈ છે?', opts: ['અમદાવાદ', 'ગાંધીનગર', 'સુરત', 'વડોદરા'], correct: 1 },
+    { q: 'What is 9 × 7?', opts: ['56', '63', '72', '81'], correct: 1 },
+  ];
+  const NAMES = ['Priya', 'Ravi', 'रवि', 'सीमा', 'ગીતા', 'કિરણ', 'Arjun', 'Meera', 'Dev', 'પૂજા'];
+  const COLORS = ['#ff5b1f', '#1c9a57', '#2f6fde', '#f5b400', '#d8392b'];
+  const hash = (s) => [...s].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const LETTERS = 'ABCD';
+
+  const qEl = document.getElementById('demoQ');
+  const optsEl = document.getElementById('demoOpts');
+  const feedEl = document.getElementById('feed');
+  const timeEl = document.getElementById('demoTime');
+  const ringFg = document.getElementById('demoRingFg');
+  const answeredEl = document.getElementById('demoAnswered');
+
+  let demoIdx = 0;
+  let playerCount = 10 + Math.floor(Math.random() * 8);
+  let answered = 0;
+
+  function addFeed(name, whatKey, ok) {
+    const el = document.createElement('div');
+    el.className = 'feed-item';
+    const color = COLORS[hash(name) % COLORS.length];
+    el.innerHTML = `<span class="av" style="background:${color}">${name.slice(0, 1).toUpperCase()}</span><b>${name}</b><span class="what">${t(whatKey)}</span>${ok !== undefined ? `<span class="tag ${ok ? 'ok' : ''}">${ok ? '✓' : LETTERS[Math.floor(Math.random() * 4)]}</span>` : ''}`;
+    feedEl.prepend(el);
+    while (feedEl.children.length > 7) feedEl.lastElementChild.remove();
+  }
+  const setAnswered = () => (answeredEl.textContent = t('scr.lockedIn', { n: answered, total: playerCount }));
+  onLang(setAnswered);
+
+  function loadQuestion() {
+    const d = DEMO[demoIdx % DEMO.length];
+    demoIdx++;
+    answered = 0;
+    setAnswered();
+    qEl.textContent = d.q;
+    optsEl.innerHTML = d.opts
+      .map((o, i) => `<div class="demo-opt ${i === d.correct ? 'correct' : ''}" data-i="${i}"><span class="bar"></span><span class="l">${LETTERS[i]}</span><span>${o}</span><span class="pc">0%</span></div>`)
+      .join('');
+    const bars = [...optsEl.children];
+    let secs = 12;
+    timeEl.textContent = secs;
+    ringFg.style.strokeDashoffset = '0';
+    clearInterval(window.__demoTick);
+    window.__demoTick = setInterval(() => {
+      secs--;
+      timeEl.textContent = Math.max(0, secs);
+      ringFg.style.strokeDashoffset = String(((12 - secs) / 12) * 100);
+      // a player "answers" every tick or two, favouring the right option
+      if (secs > 1 && Math.random() > 0.25 && answered < playerCount) {
+        answered++;
+        const isCorrectPick = Math.random() < 0.62;
+        const i = isCorrectPick ? d.correct : (d.correct + 1 + Math.floor(Math.random() * 3)) % d.opts.length;
+        bars[i]._n = (bars[i]._n || 0) + 1;
+        const total = bars.reduce((a, b) => a + (b._n || 0), 0) || 1;
+        bars.forEach((b) => {
+          const pct = Math.round(((b._n || 0) / total) * 100);
+          b.querySelector('.bar').style.width = pct + '%';
+          b.querySelector('.pc').textContent = pct + '%';
+        });
+        setAnswered();
+        addFeed(NAMES[Math.floor(Math.random() * NAMES.length)], 'land.answered', isCorrectPick);
+      }
+      if (secs <= 0) {
+        clearInterval(window.__demoTick);
+        setTimeout(loadQuestion, 1600);
+      }
+    }, 850);
+  }
+
+  // seed the feed before the first question starts
+  for (let i = 0; i < 3; i++) addFeed(NAMES[Math.floor(Math.random() * NAMES.length)], i % 2 ? 'land.joined' : 'land.answered', i % 2 ? undefined : Math.random() > 0.4);
+  loadQuestion();
+  setInterval(() => {
+    if (Math.random() > 0.6) addFeed(NAMES[Math.floor(Math.random() * NAMES.length)], 'land.joined');
+  }, 2600);
+</script>
+</body>
+</html>

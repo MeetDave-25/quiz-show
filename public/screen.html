@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" data-title-key="scr.title">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QuizManch — Big screen</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 10 10%22%3E%3Crect x=%221.5%22 y=%221.5%22 width=%227%22 height=%227%22 transform=%22rotate(45 5 5)%22 fill=%22%23ff5b1f%22/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="/styles.css" />
+<style>
+  html, body { height: 100%; }
+  body {
+    background: var(--ink); color: var(--paper); overflow: hidden;
+    background-image:
+      radial-gradient(ellipse 60% 50% at 50% 115%, rgba(255, 91, 31, 0.16), transparent 70%),
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 100% 100%, 48px 48px, 48px 48px;
+  }
+  .screen { height: 100vh; display: grid; grid-template-rows: auto 1fr; padding: 2.2vh 2.6vw; gap: 2vh; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: clamp(13px, 1.1vw, 18px); }
+  .brand { font-family: var(--display); font-weight: 800; display: flex; align-items: center; gap: 12px; font-size: 1.25em; }
+  .brand i { width: 0.7em; height: 0.7em; background: var(--signal); transform: rotate(45deg); }
+  .brand small { font-family: var(--body); font-weight: 500; color: var(--ink-mute); font-size: 0.7em; letter-spacing: 0; }
+  .bar .right { display: flex; gap: 22px; align-items: center; color: var(--ink-mute); font-family: var(--mono); }
+  .bar .right b { color: var(--paper); }
+  .btn.snd { background: transparent; color: var(--ink-mute); border-color: var(--ink-line); height: 32px; font-size: 13px; }
+
+  #root { min-height: 0; display: grid; }
+  .main { display: grid; grid-template-columns: 1fr clamp(180px, 16vw, 280px); gap: 2.4vw; min-height: 0; }
+  .main.noladder { grid-template-columns: 1fr; }
+  .stage { display: flex; flex-direction: column; justify-content: center; gap: 3vh; min-height: 0; }
+
+  /* timer ring */
+  .ring { position: relative; width: clamp(90px, 9vw, 150px); aspect-ratio: 1; margin: 0 auto; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 7; }
+  .ring .bg { stroke: var(--ink-line); }
+  .ring .fg { stroke: var(--signal); stroke-linecap: round; transition: stroke 0.3s; }
+  .ring.warn .fg { stroke: var(--stop); }
+  .ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--mono); font-weight: 600; font-size: clamp(30px, 3.2vw, 56px); }
+  .ring.paused .num { color: var(--ink-mute); }
+  .ring .lbl { position: absolute; bottom: -1.8em; left: 0; right: 0; text-align: center; font-size: 12px; letter-spacing: 0.14em; color: var(--ink-mute); font-family: var(--mono); }
+
+  .opt { --edge: clamp(18px, 1.8vw, 30px); --fill: var(--ink-2); --rim: #3b404b; --txt: var(--paper); cursor: default; }
+  .opt > .in { min-height: clamp(60px, 9vh, 104px); font-size: clamp(16px, 1.7vw, 30px); background: linear-gradient(90deg, rgba(255, 91, 31, 0.32) var(--p, 0%), transparent var(--p, 0%)), var(--fill); }
+  .opt .letter { color: var(--signal); font-size: 0.85em; }
+  .opt.correct > .in, .opt.wrong > .in { background: var(--fill); }
+  .opt .meta { font-size: 0.7em; }
+  .qbox { --edge: clamp(24px, 2.4vw, 40px); --rim: var(--signal); --fill: var(--ink-2); }
+  .qbox > .in { justify-content: center; text-align: center; min-height: clamp(110px, 18vh, 200px); padding-left: calc(var(--edge) + 30px); padding-right: calc(var(--edge) + 30px); font-family: var(--display); font-weight: 700; font-size: clamp(22px, 2.6vw, 50px); line-height: 1.15; letter-spacing: -0.015em; background: var(--fill); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6vh 1.6vw; }
+  .meta-row { display: flex; justify-content: space-between; font-family: var(--mono); color: var(--ink-mute); font-size: clamp(13px, 1vw, 18px); }
+  .meta-row b { color: var(--paper); }
+  .expl { text-align: center; color: var(--paper); font-size: clamp(15px, 1.3vw, 22px); max-width: 70%; margin: 0 auto; opacity: 0.85; }
+
+  /* ladder */
+  .ladder { display: flex; flex-direction: column-reverse; justify-content: center; gap: 2px; font-family: var(--mono); font-size: clamp(12px, 1vw, 17px); border-left: 1px solid var(--ink-line); padding-left: 1.6vw; overflow: hidden; }
+  .rung { display: flex; justify-content: space-between; padding: 0.35em 0.8em; border-radius: 6px; color: var(--ink-mute); }
+  .rung.done { color: var(--paper); opacity: 0.55; }
+  .rung.current { background: var(--signal); color: var(--ink); font-weight: 600; opacity: 1; }
+  .rung span:first-child { opacity: 0.7; }
+
+  /* lobby */
+  .lobby { display: grid; grid-template-columns: 1.2fr 1fr; gap: 4vw; align-items: center; }
+  .lobby h1 { font-size: clamp(40px, 5.4vw, 96px); line-height: 0.92; font-weight: 800; }
+  .lobby h1 em { font-style: normal; color: var(--signal); }
+  .joinbox { background: var(--paper); color: var(--ink); border-radius: 18px; padding: 2.4vw; display: grid; gap: 1.4vw; justify-items: center; }
+  .joinbox img { width: clamp(150px, 15vw, 270px); aspect-ratio: 1; }
+  .joinbox .code { font-family: var(--mono); font-weight: 600; font-size: clamp(48px, 6vw, 108px); letter-spacing: 0.12em; line-height: 1; }
+  .joinbox .url { font-family: var(--mono); font-size: clamp(13px, 1.1vw, 19px); color: var(--mute); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 3vh; max-height: 30vh; overflow: hidden; }
+  .chip { padding: 6px 14px; border-radius: 99px; background: var(--ink-3); border: 1px solid var(--ink-line); font-weight: 500; animation: pop 0.3s; }
+  @keyframes pop { from { transform: scale(0.6); opacity: 0; } }
+
+  /* leaderboard */
+  .lb { width: min(900px, 80%); margin: 0 auto; display: grid; gap: 1vh; }
+  .lb h2 { font-size: clamp(30px, 3.4vw, 60px); font-weight: 800; margin-bottom: 1.5vh; }
+  .lbrow { display: grid; grid-template-columns: 3em 1fr auto; align-items: center; gap: 1em; padding: 1.1vh 1.2vw; border-radius: 10px; background: var(--ink-2); border: 1px solid var(--ink-line); font-size: clamp(16px, 1.5vw, 26px); position: relative; overflow: hidden; animation: slide 0.4s backwards; }
+  .lbrow .fill { position: absolute; inset: 0; background: rgba(255, 91, 31, 0.14); transform-origin: left; }
+  .lbrow > *:not(.fill) { position: relative; }
+  .lbrow .r { font-family: var(--mono); color: var(--ink-mute); }
+  .lbrow .s { font-family: var(--mono); font-weight: 600; }
+  .lbrow:first-of-type { border-color: var(--signal); }
+  @keyframes slide { from { transform: translateX(-30px); opacity: 0; } }
+
+  .podium { display: flex; align-items: flex-end; justify-content: center; gap: 2vw; }
+  .pod { width: clamp(150px, 16vw, 260px); text-align: center; }
+  .pod .nm { font-family: var(--display); font-weight: 800; font-size: clamp(20px, 2vw, 36px); margin-bottom: 0.4em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pod .sc { font-family: var(--mono); color: var(--ink-mute); margin-bottom: 1vh; }
+  .pod .blk { background: var(--ink-2); border: 1px solid var(--ink-line); border-bottom: 0; border-radius: 12px 12px 0 0; display: grid; place-items: start center; padding-top: 2vh; font-family: var(--mono); font-weight: 600; font-size: clamp(30px, 3.2vw, 56px); animation: rise 0.8s backwards; transform-origin: bottom; }
+  .pod.p1 .blk { height: 30vh; background: var(--signal); color: var(--ink); border-color: var(--signal); animation-delay: 0.6s; }
+  .pod.p2 .blk { height: 21vh; animation-delay: 0.3s; }
+  .pod.p3 .blk { height: 15vh; }
+  @keyframes rise { from { transform: scaleY(0); } }
+
+  .codeform { display: grid; gap: 14px; width: 320px; margin: 20vh auto; }
+  .codeform .input { background: var(--ink-2); border-color: var(--ink-line); color: var(--paper); font-family: var(--mono); font-size: 28px; text-align: center; letter-spacing: 0.3em; height: 60px; }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="bar">
+    <div class="brand"><i></i> QuizManch <small id="qtitle"></small></div>
+    <div class="right">
+      <span id="joinHint"></span>
+      <span><b id="pcount">0</b> <span data-i18n="scr.players">players</span></span>
+      <div class="langs dark"></div>
+      <button class="btn snd" id="snd">Sound off</button>
+    </div>
+  </div>
+  <div id="root"></div>
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script type="module" src="/screen.js"></script>
+</body>
+</html>
